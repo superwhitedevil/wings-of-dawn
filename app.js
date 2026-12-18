@@ -36,9 +36,10 @@ function results(key){
 }
 function render(){
  const id=decodeURIComponent(location.hash.slice(1)),[page,filter]=id.split('_'),key=search.value.trim()
- let active=['intro','dragons','glossary','disclaimer'].includes(page)?page:'faq'
+ let active=['intro','dragons','glossary','disclaimer','contact'].includes(page)?page:'faq'
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',!key&&a.hash=='#'+active))
  if(key)main.innerHTML=results(key)
+ else if(page==='contact')main.replaceChildren($('#people').content.cloneNode(true))
  else if(page==='intro')main.innerHTML='<div class="prose">'+heading('THE WORLD OF ARELERI','游戏简介')+paras(book.intro.paragraphs)+'<a href="#dragons">浏览龙族图鉴 →</a></div>'
  else if(page==='dragons')main.innerHTML=heading('BESTIARY','龙族图鉴')+tabs([['dragons','全部'],...Array.from('火冰水酸雷',x=>['dragons_'+x,x+'元素'])],id)+grid(dragons.filter(d=>!filter||d.element==filter))
  else if(page==='glossary')main.innerHTML=heading('GLOSSARY','术语表')+terms(glossary)
@@ -70,7 +71,7 @@ window.addEventListener('scroll',()=>{
  panel.style.paddingTop=Math.min(parseFloat(panel.style.paddingTop),Math.max(0,$('header').getBoundingClientRect().bottom+22-top))+'px'
  panel.style.minHeight=Math.min(parseFloat(panel.style.minHeight),Math.ceil(innerHeight-top))+'px'
 },{passive:true})
-function go(){search.value='';render();if(!location.hash||location.hash=='#home')scrollTo(0,0);else main.scrollIntoView();$('aside .active')?.scrollIntoView({block:'nearest',inline:'nearest'})}
+function go(){search.value='';render();if(!location.hash||location.hash=='#home')scrollTo(0,0);else if(location.hash!=='#contact'||main.getBoundingClientRect().top<0)main.scrollIntoView();$('aside .active')?.scrollIntoView({block:'nearest',inline:'nearest'})}
 window.onhashchange=go
 document.onclick=e=>{
  const a=e.target.closest('a')
