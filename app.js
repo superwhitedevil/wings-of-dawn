@@ -45,10 +45,40 @@ function render(){
  else if(page==='disclaimer')main.innerHTML='<div class="prose">'+heading('SOURCES','资料来源与声明')+paras(book.disclaimer)+'<h3>社区汉化</h3><a href="'+book.source+'">'+book.title+' ↗</a>　<a href="https://agulonking.github.io/wings-of-dawn-faq/">参考站 ↗</a>'+paras([book.status,book.imageCredit,book.loreCredit,'光织龙英文名依照设定图采用 Lumanira，百科文档写作 Lunamira。','本站为非官方社区汉化资料站，内容版权归原作者与汉化者所有。'])+'<h3>Discord 原帖目录</h3>'+book.links.slice(1).map((x,i)=>'<a href="'+x.url+'">'+sections.flatMap(s=>s.groups.map(g=>s.title+' · '+g.title))[i]+' ↗</a><br>').join('')+'</div>'
  else main.innerHTML=chapter(id)
 }
+function switchChapter(a){
+ const panel=$('.layout section'), side=$('aside')
+ const top=panel.getBoundingClientRect().top
+ const offset=Math.max(0,$('header').getBoundingClientRect().bottom+22-top)
+ const fragment=document.createElement('template')
+ fragment.innerHTML=chapter(a.hash.slice(1))
+ const next=fragment.content
+ side.querySelectorAll('a').forEach(link=>link.classList.toggle('active',link.hash===next.querySelector('aside a.active').hash))
+ // Keep the directory stationary, even after scrolling far into a long chapter.
+ panel.style.paddingTop=offset+'px'
+ panel.style.minHeight=Math.ceil(innerHeight-top)+'px'
+ panel.replaceChildren(...next.querySelector('section').childNodes)
+ if(a.closest('aside') && side.firstElementChild.scrollWidth>side.clientWidth){
+  const strip=side.firstElementChild
+  strip.scrollLeft+=a.getBoundingClientRect().left-strip.getBoundingClientRect().left+(a.offsetWidth-strip.clientWidth)/2
+ }
+ if(a.hash!==location.hash)history.pushState(null,'',a.hash)
+}
+window.addEventListener('scroll',()=>{
+ const panel=$('.layout section')
+ if(!panel?.style.minHeight)return
+ const top=panel.getBoundingClientRect().top
+ panel.style.paddingTop=Math.min(parseFloat(panel.style.paddingTop),Math.max(0,$('header').getBoundingClientRect().bottom+22-top))+'px'
+ panel.style.minHeight=Math.min(parseFloat(panel.style.minHeight),Math.ceil(innerHeight-top))+'px'
+},{passive:true})
 function go(){search.value='';render();if(!location.hash||location.hash=='#home')scrollTo(0,0);else main.scrollIntoView();$('aside .active')?.scrollIntoView({block:'nearest',inline:'nearest'})}
 window.onhashchange=go
 document.onclick=e=>{
  const a=e.target.closest('a')
+ if(a?.matches('.layout aside a, .layout .tabs a')&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
+  e.preventDefault()
+  switchChapter(a)
+  return
+ }
  if(a?.hash&&a.hash===location.hash&&a.origin===location.origin){e.preventDefault();go()}
  const b=e.target.closest('[data-id]')
  if(b)show(dragons[b.dataset.id])
