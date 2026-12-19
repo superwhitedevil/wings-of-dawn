@@ -25,20 +25,58 @@ function show(d){
  modal.showModal();modal.scrollTop=0
 }
 const terms=a=>table(['英文','中文'],a.map(x=>[x.en,x.zh]))
+const sets=[
+ ['道格','Doug',25],['夜行','Nocturnal',35],['鎏金黑曜','Gilded Obsidian',50],
+ ['星穹','Cosmos',100],['深渊','Abyssal',150],['堕落天神','Fallen Celestial',500]
+]
+const tiers=[[10,'William'],[20,'Bush Lurker'],[25,'Slithering Wyrm'],[35,'Far Traveller'],[50,'Pairing Dragons'],[100,'Experienced Hunters'],[150,'Skin Walker'],[250,'Towering Titans'],[500,'Lurking Leviathan'],[1000,'Unstoppable Human / Unstoppable Dragon'],[2500,'Unavoidable Army'],[5000,'Custom Human Guild / Custom Dragon（酸、火、雷、水、冰）']]
+const campaign='https://www.kickstarter.com/projects/wingsofdawn/the-wings-of-dawn-early-access/'
+function skinView(i,j=0){
+ const [zh,en,price]=sets[i], photos=i===5
+ const labels=photos?['正面','背面翼展','腹面翼展','白金侧','赤黑侧','头颈','足爪']:i===4?['常态','发光']:['旋转展示']
+ const src=photos?'fallen-'+j+'.webp':'reward-'+(i+j)+'.mp4'
+ const media=photos?'<img alt="堕落天神 · '+labels[j]+'" src="'+src+'">':'<video muted playsinline loop controls '+(matchMedia('(prefers-reduced-motion: reduce)').matches?'':'autoplay')+' aria-label="'+zh+'旋转展示" src="'+src+'"></video>'
+ return '<div class="ks-media">'+media+'</div><div class="ks-caption"><strong>'+zh+'</strong><span>'+en+'</span><a href="'+src+'" target="_blank" rel="noopener">放大查看 ↗</a></div><div class="ks-modes">'+labels.map((l,k)=>labels.length===1?'<small>'+l+'</small>':'<button data-shot="'+k+'" aria-pressed="'+(k===j)+'">'+l+'</button>').join('')+'</div>'
+}
+function skinPage(code){
+ const i=sets[Number(code)]?Number(code):0
+ const list=sets.map(([zh,en,p],k)=>'<button data-set="'+k+'" aria-pressed="'+(k===i)+'"><span>'+zh+'<small>'+en+'</small></span><b>£'+p+' 起</b></button>').join('')
+ const rows=tiers.map(([p,t])=>{const items=sets.filter(s=>p>=s[2]);return ['£'+p.toLocaleString('en-GB'),t,items.length+' 套',items.map(s=>s[0]).join('、')||'无龙族限定皮肤']})
+ return '<section class="ks">'+heading('KICKSTARTER　 /　 BACKER REWARDS','众筹限定皮肤','<a href="'+campaign+'description" target="_blank" rel="noopener">众筹原页 ↗</a>')+
+ '<p>每套皮肤覆盖全部 15 种基础龙，按套发放兑换码。金额为首次包含该套皮肤的众筹档位。</p><div class="ks-layout"><div class="ks-list">'+list+'</div><div class="ks-stage" aria-live="polite">'+skinView(i)+'</div></div><h3>各档位包含哪些皮肤？</h3>'+table(['支持金额','档位名称','套数','包含的龙族限定皮肤'],rows)+
+ '<p class="ks-note">£35 档简介写作 William，逐项奖励列出 Doug 和 Nocturnal，表中按奖励清单整理。Cosmos 的动图标题为 Cosmic。深渊的常态与发光效果属于同一套皮肤。</p><p class="ks-note">中文名为社区译名。旋转展示来自 Purple Hive Studios 的 Kickstarter 项目页，堕落天神采用开发团队在 Discord 分享的制作中截图。　<a href="'+campaign+'rewards" target="_blank" rel="noopener">奖励清单 ↗</a>　<a href="'+campaign+'faqs" target="_blank" rel="noopener">兑换说明 ↗</a></p></section>'
+}
+main.addEventListener('click',e=>{
+ const btn=e.target.closest('[data-set],[data-shot]')
+ if(!btn)return
+ const active=$('.ks-list [aria-pressed=true]')
+ const i=Number(btn.dataset.set??active.dataset.set)
+ const j=Number(btn.dataset.shot||0)
+ active.setAttribute('aria-pressed','false')
+ $('.ks-list [data-set="'+i+'"]').setAttribute('aria-pressed','true')
+ $('.ks-stage').innerHTML=skinView(i,j)
+ if(btn.hasAttribute('data-shot'))$('.ks-stage [aria-pressed=true]').focus({preventScroll:true})
+ history.replaceState(null,'','#skins_'+i)
+})
+
 function results(key){
+ const matches=sets.map(([z,en,p],i)=>[z,en,p,i]).filter(([z,en,p,i])=>(z+' '+en+' £'+p+' Kickstarter 众筹限定皮肤 '+(i===3?'cosmic':'')+(i===4?' abyssal glow':'')).toLowerCase().includes(key.toLowerCase()))
+ const rewards=matches.map(([z,en,p,i])=>'<p><a href="#skins_'+i+'">限定皮肤 · '+z+' '+en+'　£'+p+' 起 ↗</a></p>').join('')
+
  const has=x=>JSON.stringify(x).toLowerCase().includes(key.toLowerCase())
  let ds=dragons.filter(d=>has([d.zh,d.en,d.lore])),ts=glossary.filter(has),n=0,out=''
  for(let s of sections)for(let g of s.groups){
  let qs=g.questions.filter(q=>has([q.q,q.answer.map(b=>b.text||b.rows)])),ref=g.references.length&&has(g.references)
  if(qs.length||ref){n+=qs.length;out+='<h3><a href="#'+s.id+'_'+s.groups.indexOf(g)+'">'+s.title+' · '+g.title+' ↗</a></h3>'+(ref?blocks(g.references):'')+qs.map(qa).join('')}
  }
- return heading('SEARCH','搜索结果',n?expand:'')+(has(book.intro.paragraphs)?'<h3><a href="#intro">游戏简介 ↗</a></h3>':'')+(ds.length?'<h3>龙族图鉴 · '+ds.length+'</h3>'+grid(ds):'')+(ts.length?'<h3>术语表 · '+ts.length+'</h3>'+terms(ts):'')+(n?'<h3>问答 · '+n+'</h3>':'')+out+(!out&&!ds.length&&!ts.length&&!has(book.intro.paragraphs)?'<p>没有匹配的条目，请换个关键词。</p>':'')
+ return heading('SEARCH','搜索结果',n?expand:'')+rewards+(has(book.intro.paragraphs)?'<h3><a href="#intro">游戏简介 ↗</a></h3>':'')+(ds.length?'<h3>龙族图鉴 · '+ds.length+'</h3>'+grid(ds):'')+(ts.length?'<h3>术语表 · '+ts.length+'</h3>'+terms(ts):'')+(n?'<h3>问答 · '+n+'</h3>':'')+out+(!rewards&&!out&&!ds.length&&!ts.length&&!has(book.intro.paragraphs)?'<p>没有匹配的条目，请换个关键词。</p>':'')
 }
 function render(){
  const id=decodeURIComponent(location.hash.slice(1)),[page,filter]=id.split('_'),key=search.value.trim()
- let active=['intro','dragons','glossary','disclaimer','contact'].includes(page)?page:'faq'
+ let active=['intro','dragons','glossary','disclaimer','contact','skins'].includes(page)?page:'faq'
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',!key&&a.hash=='#'+active))
  if(key)main.innerHTML=results(key)
+ else if(page==='skins')main.innerHTML=skinPage(filter)
  else if(page==='contact')main.replaceChildren($('#people').content.cloneNode(true))
  else if(page==='intro')main.innerHTML='<div class="prose">'+heading('THE WORLD OF ARELERI','游戏简介')+paras(book.intro.paragraphs)+'<a href="#dragons">浏览龙族图鉴 →</a></div>'
  else if(page==='dragons')main.innerHTML=heading('BESTIARY','龙族图鉴')+tabs([['dragons','全部'],...Array.from('火冰水酸雷',x=>['dragons_'+x,x+'元素'])],id)+grid(dragons.filter(d=>!filter||d.element==filter))
