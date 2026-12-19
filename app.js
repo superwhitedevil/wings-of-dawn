@@ -27,23 +27,24 @@ function show(d){
 const terms=a=>table(['英文','中文'],a.map(x=>[x.en,x.zh]))
 const sets=[
  ['道格','Doug',25],['夜行','Nocturnal',35],['鎏金黑曜','Gilded Obsidian',50],
- ['星穹','Cosmos',100],['深渊','Abyssal',150],['堕落天神','Fallen Celestial',500]
+ ['星穹','Cosmos',100],['深渊','Abyssal',150],['堕落天神','Fallen Celestial',500],['林地守卫者','Woodland Warden',20]
 ]
 const tiers=[[10,'William'],[20,'Bush Lurker'],[25,'Slithering Wyrm'],[35,'Far Traveller'],[50,'Pairing Dragons'],[100,'Experienced Hunters'],[150,'Skin Walker'],[250,'Towering Titans'],[500,'Lurking Leviathan'],[1000,'Unstoppable Human / Unstoppable Dragon'],[2500,'Unavoidable Army'],[5000,'Custom Human Guild / Custom Dragon（酸、火、雷、水、冰）']]
 const campaign='https://www.kickstarter.com/projects/wingsofdawn/the-wings-of-dawn-early-access/'
 function skinView(i,j=0){
  const [zh,en,price]=sets[i], photos=i===5
+ if(i===6)return '<div class="warden"><div class="kicker">BUSH LURKER　 /　 £20 起</div><h3>林地守卫者</h3><strong>Woodland Warden</strong><p>从 Bush Lurker 档开始，支持者额外获得 15 款林地守卫者皮肤。六套常规众筹皮肤仍按各自的档位解锁。</p><p>同一批支持者还会获得 William Drone 皮肤设计比赛的获胜款。集齐六套常规皮肤后，合计最多可得 106 款。</p><small>官方预览图待补充　·　<a href="https://playwingsofdawn.com/blog/closed-beta-patch-08-25-26" target="_blank" rel="noopener">开发记录 ↗</a></small></div>'
  const labels=photos?['正面','背面翼展','腹面翼展','白金侧','赤黑侧','头颈','足爪']:i===4?['常态','发光']:['旋转展示']
  const src=photos?'fallen-'+j+'.webp':'reward-'+(i+j)+'.mp4'
- const media=photos?'<img alt="堕落天神 · '+labels[j]+'" src="'+src+'">':'<video muted playsinline loop controls '+(matchMedia('(prefers-reduced-motion: reduce)').matches?'':'autoplay')+' aria-label="'+zh+'旋转展示" src="'+src+'"></video>'
+ const media=photos?'<img alt="堕落天神 · '+labels[j]+'" src="'+src+'">':'<video muted playsinline loop controls '+(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?'':'autoplay')+' aria-label="'+zh+'旋转展示" src="'+src+'"></video>'
  return '<div class="ks-media">'+media+'</div><div class="ks-caption"><strong>'+zh+'</strong><span>'+en+'</span><a href="'+src+'" target="_blank" rel="noopener">放大查看 ↗</a></div><div class="ks-modes">'+labels.map((l,k)=>labels.length===1?'<small>'+l+'</small>':'<button data-shot="'+k+'" aria-pressed="'+(k===j)+'">'+l+'</button>').join('')+'</div>'
 }
 function skinPage(code){
  const i=sets[Number(code)]?Number(code):0
- const list=sets.map(([zh,en,p],k)=>'<button data-set="'+k+'" aria-pressed="'+(k===i)+'"><span>'+zh+'<small>'+en+'</small></span><b>£'+p+' 起</b></button>').join('')
- const rows=tiers.map(([p,t])=>{const items=sets.filter(s=>p>=s[2]);return ['£'+p.toLocaleString('en-GB'),t,items.length+' 套',items.map(s=>s[0]).join('、')||'无龙族限定皮肤']})
+ const list=[6,0,1,2,3,4,5].map(k=>{const [zh,en,p]=sets[k];return '<button data-set="'+k+'" aria-pressed="'+(k===i)+'"><span>'+zh+'<small>'+en+'</small></span><b>£'+p+' 起</b></button>'}).join('')
+ const rows=tiers.map(([p,t])=>{const items=[sets[6],...sets.slice(0,6)].filter(s=>p>=s[2]);return ['£'+String(p).replace(/\B(?=(\d{3})+(?!\d))/g,','),t,items.length+' 套',items.map(s=>s[0]).join('、')||'无龙族限定皮肤']})
  return '<section class="ks">'+heading('KICKSTARTER　 /　 BACKER REWARDS','众筹限定皮肤','<a href="'+campaign+'description" target="_blank" rel="noopener">众筹原页 ↗</a>')+
- '<p>每套皮肤覆盖全部 15 种基础龙，按套发放兑换码。金额为首次包含该套皮肤的众筹档位。</p><div class="ks-layout"><div class="ks-list">'+list+'</div><div class="ks-stage" aria-live="polite">'+skinView(i)+'</div></div><h3>各档位包含哪些皮肤？</h3>'+table(['支持金额','档位名称','套数','包含的龙族限定皮肤'],rows)+
+ '<p>六套常规众筹皮肤各覆盖 15 种基础龙。选择皮肤查看展示和最低支持档位。</p><p class="bonus"><a href="#skins_6"><b>额外奖励　·　林地守卫者 Woodland Warden ↗</b></a><br>£20（Bush Lurker）及以上另获 15 款林地守卫者皮肤和 1 款 William Drone 比赛优胜皮肤。</p><div class="ks-layout"><div class="ks-list">'+list+'</div><div class="ks-stage" aria-live="polite">'+skinView(i)+'</div></div><h3>各档位包含哪些皮肤？</h3><p>表内套数已包含林地守卫者。William Drone 优胜款单独计算。£500 及以上共可获得 6 × 15 + 15 + 1 = 106 款皮肤。</p>'+table(['支持金额','档位名称','套数','包含的龙族限定皮肤'],rows)+
  '<p class="ks-note">£35 档简介写作 William，逐项奖励列出 Doug 和 Nocturnal，表中按奖励清单整理。Cosmos 的动图标题为 Cosmic。深渊的常态与发光效果属于同一套皮肤。</p><p class="ks-note">中文名为社区译名。旋转展示来自 Purple Hive Studios 的 Kickstarter 项目页，堕落天神采用开发团队在 Discord 分享的制作中截图。　<a href="'+campaign+'rewards" target="_blank" rel="noopener">奖励清单 ↗</a>　<a href="'+campaign+'faqs" target="_blank" rel="noopener">兑换说明 ↗</a></p></section>'
 }
 main.addEventListener('click',e=>{
@@ -60,7 +61,7 @@ main.addEventListener('click',e=>{
 })
 
 function results(key){
- const matches=sets.map(([z,en,p],i)=>[z,en,p,i]).filter(([z,en,p,i])=>(z+' '+en+' £'+p+' Kickstarter 众筹限定皮肤 '+(i===3?'cosmic':'')+(i===4?' abyssal glow':'')).toLowerCase().includes(key.toLowerCase()))
+ const matches=sets.map(([z,en,p],i)=>[z,en,p,i]).filter(([z,en,p,i])=>(z+' '+en+' £'+p+' Kickstarter 众筹限定皮肤 '+(i===6?'临地守卫者 Bush Lurker William Drone 林地守护者':'')+(i===3?'cosmic':'')+(i===4?' abyssal glow':'')).toLowerCase().includes(key.toLowerCase()))
  const rewards=matches.map(([z,en,p,i])=>'<p><a href="#skins_'+i+'">限定皮肤 · '+z+' '+en+'　£'+p+' 起 ↗</a></p>').join('')
 
  const has=x=>JSON.stringify(x).toLowerCase().includes(key.toLowerCase())
@@ -113,6 +114,12 @@ function go(){search.value='';render();if(!location.hash||location.hash=='#home'
 window.onhashchange=go
 document.onclick=e=>{
  const a=e.target.closest('a')
+ if(a?.hash?.match(/^#skins(?:_[0-6])?$/)&&a.origin===location.origin&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
+  e.preventDefault()
+  if(location.hash!==a.hash)history.pushState(null,'',a.hash)
+  go()
+  return
+ }
  if(a?.matches('.layout aside a, .layout .tabs a')&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
   e.preventDefault()
   switchChapter(a)
